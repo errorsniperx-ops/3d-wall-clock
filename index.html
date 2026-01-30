@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Sniper - 3D Clock Wave Edition</title>
+    <style>
+        :root {
+            --bg-color: #080808;
+            --clock-face: #1a1a1a;
+            --brand-glow: #00f2ff;
+            --accent-red: #ff1e4b;
+            --wave-color: rgba(0, 242, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* 4:3 Aspect Ratio Container */
+        .container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-around;
+            overflow: hidden; /* Clips the background waves */
+            border: 1px solid #222;
+            box-shadow: 0 50px 100px rgba(0,0,0,1);
+        }
+
+        /* --- Background Wave Animation --- */
+        .wave-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            bottom: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .waves {
+            position: absolute;
+            width: 200%; /* Wider to allow for seamless scrolling */
+            height: 100%;
+            bottom: -150px;
+        }
+
+        .wave-path {
+            animation: wave-move 10s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+            fill: var(--wave-color);
+        }
+
+        .wave-path:nth-child(1) { animation-duration: 7s; opacity: 0.3; }
+        .wave-path:nth-child(2) { animation-duration: 13s; opacity: 0.5; animation-delay: -2s; }
+        .wave-path:nth-child(3) { animation-duration: 20s; opacity: 0.2; animation-delay: -5s; }
+
+        @keyframes wave-move {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- UI Content --- */
+        .brand-section {
+            flex: 1;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .brand-section h1 {
+            color: #fff;
+            font-size: 3.2rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px var(--brand-glow), 0 0 30px var(--brand-glow);
+            margin-bottom: 5px;
+        }
+
+        .brand-section p {
+            color: #444;
+            letter-spacing: 10px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* --- 3D Clock --- */
+        .clock-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        .clock {
+            width: 320px;
+            height: 320px;
+            background: var(--clock-face);
+            border-radius: 50%;
+            position: relative;
+            border: 8px solid #222;
+            box-shadow: 
+            -20px -20px 60px rgba(255, 255, 255, 0.03),
+            20px 20px 60px rgba(0, 0, 0, 0.8),
+            inset 10px 10px 30px rgba(0, 0, 0, 0.7),
+            inset -10px -10px 30px rgba(255, 255, 255, 0.01);
+        }
+        .clock::after {
+            content: '';
+            position: absolute;
+            width: 12px; height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            box-shadow: 0 0 10px #000;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%; left: 50%;
+            transform-origin: bottom;
+            border-radius: 10px;
+            z-index: 5;
+        }
+
+        .hour { width: 8px; height: 75px; background: #fff; margin-left: -4px; }
+        .min { width: 5px; height: 110px; background: #888; margin-left: -2.5px; }
+        .sec { 
+            width: 2px; height: 130px; background: var(--accent-red); margin-left: -1px; 
+            box-shadow: 0 0 15px var(--accent-red);
+        }
+
+        .marker {
+            position: absolute;
+            width: 3px; height: 15px;
+            background: #333;
+            left: 50%;
+            margin-left: -1.5px;
+            transform-origin: 50% 152px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="wave-bg">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+            <defs>
+                <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+            </defs>
+            <g class="wave-group">
+                <use class="wave-path" xlink:href="#gentle-wave" x="48" y="0" />
+                <use class="wave-path" xlink:href="#gentle-wave" x="48" y="3" />
+                <use class="wave-path" xlink:href="#gentle-wave" x="48" y="7" />
+            </g>
+        </svg>
+    </div>
+
+    <div class="brand-section">
+        <h1>Error Sniper</h1>
+        <p>ELITE PRECISION</p>
+    </div>
+
+    <div class="clock-section">
+        <div class="clock">
+            <div id="markers"></div>
+            <div class="hand hour" id="hour"></div>
+            <div class="hand min" id="min"></div>
+            <div class="hand sec" id="sec"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Create markers
+    const markerBox = document.getElementById('markers');
+    for (let i = 0; i < 12; i++) {
+        const m = document.createElement('div');
+        m.className = 'marker';
+        m.style.transform = `rotate(${i * 30}deg)`;
+        if (i % 3 === 0) m.style.background = '#00f2ff55';
+        markerBox.appendChild(m);
+    }
+
+    function update() {
+        const now = new Date();
+        const s = now.getSeconds();
+        const m = now.getMinutes();
+        const h = now.getHours();
+        const sDeg = (s / 60) * 360;
+        const mDeg = (m / 60) * 360 + (s / 60) * 6;
+        const hDeg = (h / 12) * 360 + (m / 60) * 30;
+        document.getElementById('sec').style.transform = `rotate(${sDeg}deg)`;
+        document.getElementById('min').style.transform = `rotate(${mDeg}deg)`;
+        document.getElementById('hour').style.transform = `rotate(${hDeg}deg)`;
+    }
+
+    setInterval(update, 1000);
+    update();
+</script>
+
+</body>
+</html>
